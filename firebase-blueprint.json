@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student account, JEE exam profile, and personal study targets (PII isolated under owner-only document).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the student." },
+        "email": { "type": "string", "format": "email", "description": "Google account email address (private PII)." },
+        "username": { "type": "string", "description": "Unique student handle (3-24 chars)." },
+        "fullName": { "type": "string", "description": "Student full name." },
+        "photoUrl": { "type": "string", "description": "Optional profile image URL or data URI." },
+        "studentClass": { "type": "string", "enum": ["11th", "12th", "Dropper"], "description": "Academic class." },
+        "examTarget": { "type": "string", "enum": ["JEE Main", "JEE Advanced", "Both"], "description": "Target JEE exam." },
+        "targetYear": { "type": "integer", "description": "Target examination year (e.g. 2027)." },
+        "coachingName": { "type": "string", "description": "Optional school or coaching institute name." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes." },
+        "weeklyGoalMinutes": { "type": "integer", "description": "Weekly study target in minutes." },
+        "monthlyGoalMinutes": { "type": "integer", "description": "Monthly study target in minutes." },
+        "physicsGoalMinutes": { "type": "integer", "description": "Daily Physics target in minutes." },
+        "chemistryGoalMinutes": { "type": "integer", "description": "Daily Chemistry target in minutes." },
+        "mathsGoalMinutes": { "type": "integer", "description": "Daily Mathematics target in minutes." },
+        "showOnLeaderboard": { "type": "boolean", "description": "Whether student opts in to group leaderboards." },
+        "suspended": { "type": "boolean", "description": "Admin-managed suspension flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "username", "fullName", "studentClass", "examTarget", "targetYear", "dailyGoalMinutes", "weeklyGoalMinutes", "monthlyGoalMinutes", "showOnLeaderboard", "suspended", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public leaderboard and group member card for a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "studentClass": { "type": "string", "enum": ["11th", "12th", "Dropper"] },
+        "examTarget": { "type": "string", "enum": ["JEE Main", "JEE Advanced", "Both"] },
+        "targetYear": { "type": "integer" },
+        "dailyStudyMinutes": { "type": "integer" },
+        "weeklyStudyMinutes": { "type": "integer" },
+        "monthlyStudyMinutes": { "type": "integer" },
+        "completedTasksCount": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "consistencyScore": { "type": "integer" },
+        "showOnLeaderboard": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "studentClass", "examTarget", "targetYear", "dailyStudyMinutes", "weeklyStudyMinutes", "monthlyStudyMinutes", "completedTasksCount", "streakDays", "consistencyScore", "showOnLeaderboard", "suspended", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username lock mapping to owner UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Completed JEE study session synchronized from local Room storage using deterministic client UUID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHEMATICS"] },
+        "chapter": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "breakSeconds": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["STOPWATCH", "POMODORO"] },
+        "notes": { "type": "string" },
+        "dateKey": { "type": "string", "description": "Local ISO date string YYYY-MM-DD." },
+        "startedAtMillis": { "type": "integer" },
+        "endedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "durationSeconds", "breakSeconds", "mode", "dateKey", "startedAtMillis", "endedAtMillis", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Personal JEE study task with subject, chapter, priority, and deadline.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHEMATICS", "GENERAL"] },
+        "chapter": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "dueDateKey": { "type": "string", "description": "Due date YYYY-MM-DD." },
+        "completed": { "type": "boolean" },
+        "completedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "priority", "dueDateKey", "completed", "createdAt", "updatedAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Student-level blocked user record to hide unwanted messages.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "blockedUsername", "createdAt"]
+    },
+    "StudyGroup": {
+      "title": "StudyGroup",
+      "description": "Free JEE study group capped strictly at 50 members on the server.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "rulesText": { "type": "string" },
+        "announcement": { "type": "string" },
+        "activeChallengeTitle": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "adminIds": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "requiresApproval": { "type": "boolean" },
+        "searchable": { "type": "boolean" },
+        "totalWeeklyMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "inviteCode", "creatorId", "adminIds", "memberUids", "memberCount", "requiresApproval", "searchable", "totalWeeklyMinutes", "createdAt", "updatedAt"]
+    },
+    "GroupJoinRequest": {
+      "title": "GroupJoinRequest",
+      "description": "Join request for an approval-gated study group.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "userId", "username", "displayName", "status", "createdAt", "updatedAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Real-time group chat, doubt discussion, or admin announcement message.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderUsername": { "type": "string" },
+        "senderPhotoUrl": { "type": "string" },
+        "text": { "type": "string" },
+        "channel": { "type": "string", "enum": ["GENERAL", "DOUBTS", "ANNOUNCEMENT"] },
+        "subjectTag": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHEMATICS", "GENERAL"] },
+        "replyToMessageId": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "attachmentType": { "type": "string", "enum": ["NONE", "IMAGE", "PDF"] },
+        "attachmentName": { "type": "string" },
+        "attachmentData": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "reactionUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "senderId", "senderName", "senderUsername", "text", "channel", "attachmentType", "pinned", "reactionUids", "createdAt", "updatedAt"]
+    },
+    "GroupSharedTask": {
+      "title": "GroupSharedTask",
+      "description": "Shared group study challenge or collaborative task item.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string", "enum": ["PHYSICS", "CHEMISTRY", "MATHEMATICS", "GENERAL"] },
+        "dueDateKey": { "type": "string" },
+        "completedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "creatorId", "creatorName", "title", "subject", "dueDateKey", "completedByUids", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Abuse or spam report submitted by a student for admin review.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reporterUsername": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "targetGroupId": { "type": "string" },
+        "targetMessageId": { "type": "string" },
+        "reason": { "type": "string" },
+        "contentSnippet": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reporterUsername", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "RBAC admin marker document.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["ADMIN"] },
+        "email": { "type": "string", "format": "email" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated student profile, JEE settings, and study goals."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Owner-isolated study sessions keyed by client UUID to guarantee deduplicated offline sync."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Owner-isolated personal JEE study tasks."
+    },
+    "/users/{userId}/blockedUsers/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Owner-isolated list of blocked user UIDs."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public profile and aggregated study stats for group leaderboards."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username registry."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/StudyGroup" },
+      "description": "Free JEE study groups capped at 50 members."
+    },
+    "/groups/{groupId}/joinRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/GroupJoinRequest" },
+      "description": "Pending approval requests for gated study groups."
+    },
+    "/groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Real-time group chat, doubt discussion, and announcements accessible strictly to group members."
+    },
+    "/groups/{groupId}/sharedTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/GroupSharedTask" },
+      "description": "Shared study challenges and group tasks."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Student abuse/spam reports reviewed in the RBAC admin dashboard."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-trusted admin role registry."
+    }
+  }
+}
